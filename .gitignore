@@ -1,0 +1,13 @@
+# Local backups created by the handoff tool
+.agent-handoff/
+
+# Never commit secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.DS_Store

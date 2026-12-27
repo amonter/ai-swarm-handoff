@@ -1,0 +1,41 @@
+{
+  "schema": "ai-swarm-handoff/v1",
+  "agent": {
+    "slug": "example-builder",
+    "name": "example-builder",
+    "description": "Example handoff agent (placeholder — no secrets).",
+    "provider": "opencode",
+    "model": "deepseek-v4.1-flash",
+    "temp": 0.4
+  },
+  "cloud": {
+    "base_url": "https://api.agenta.chat",
+    "config_path": "/v1/agents/config",
+    "sync_path": "/admin/personality/fork",
+    "key_env": "AGENTA_API_KEY",
+    "pulled_at": "2026-01-01T00:00:00Z",
+    "system_message_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "direct": {
+    "provider_id": "opencode-go",
+    "label": "OpenCode Go",
+    "model": "deepseek-v4.1-flash",
+    "ref": "opencode-go/deepseek-v4.1-flash",
+    "base_url": "https://opencode.ai/inference/go/openai/v1",
+    "api_key_env": "OPENCODE_API_KEY",
+    "package": "@opencode/ai/providers/openai-compatible"
+  },
+  "fallback": {
+    "provider_id": "agent-a",
+    "label": "Agent A (cloud)",
+    "model": "example-builder",
+    "ref": "agent-a/example-builder",
+    "base_url": "https://api.agenta.chat/v1",
+    "api_key_env": "AGENTA_API_KEY",
+    "package": "@opencode/ai/providers/openai-compatible/responses"
+  },
+  "opencode": {
+    "direct_model": "opencode-go/deepseek-v4.1-flash",
+    "cloud_model": "agent-a/example-builder"
+  }
+}
