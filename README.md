@@ -57,23 +57,42 @@ The skill definition is in [SKILL.md](SKILL.md).
 
 ## Use it
 
-Just talk to your agent in the project folder:
+Just talk to your agent in the project folder. No commands, no config editing —
+it happens automatically:
 
-- **“Export `aimaxing-builder`.”**
-  Brings that Agent A agent here: `AGENTS.md` + the model config. Your existing
-  `AGENTS.md` is kept, and backups are automatic.
+> **You:** Export `aimaxing-builder`.
+>
+> **Agent:** Done — `aimaxing-builder` is now in this folder:
+> - `AGENTS.md` — its system prompt (your existing `AGENTS.md` is kept; backup made)
+> - `.agent-handoff.json` — agent + model details (no keys)
+> - `opencode.json` — model installed: `opencode-go/deepseek-v4.1-flash`
+>
+> *Edit `AGENTS.md` like any markdown file — add a rule, remove something, rewrite it.*
+>
+> **You:** Import my changes for `aimaxing-builder`.
+>
+> **Agent:** Synced your `AGENTS.md` back to the cloud agent, refreshed the
+> personality cache, and the live test replied `OK`.
+>
+> **You:** Is `aimaxing-builder` in sync?
+>
+> **Agent:** Yes — local `AGENTS.md` and the cloud agent match.
 
-- **“Import my changes for `aimaxing-builder`.”**
-  Sends your edited `AGENTS.md` back to the cloud agent. Also works as
-  “sync it back” or “push my changes”.
+That's the whole loop: **export → edit in plain Markdown → import back**.
 
-- **“Is `aimaxing-builder` in sync?”**
-  Tells you whether your local `AGENTS.md` matches the cloud.
+Portable AI swarms: export an Agent A agent into any harness, edit it locally,
+and import the changes back to the cloud. The skill handles the files, API calls,
+model config, refresh, and test automatically.
 
-The skill picks the right direct model from the agent's provider (for example
-OpenCode Go → `opencode-go/deepseek-v4.1-flash`) and keeps `agent-a/<slug>` as the
-universal fallback. Say “use the cloud model instead” if you'd rather route through
-Agent A.
+- **“Is `<agent>` in sync?”** tells you whether your local `AGENTS.md` matches
+  the cloud agent.
+- The skill picks the right direct model from the agent's provider (for example
+  OpenCode Go → `opencode-go/deepseek-v4.1-flash`) and keeps `agent-a/<slug>` as
+  the universal fallback. Say “use the cloud model instead” if you'd rather route
+  through Agent A.
+
+See the full human walkthrough in
+[examples/export-import-walkthrough.md](examples/export-import-walkthrough.md).
 
 ## Security
 
