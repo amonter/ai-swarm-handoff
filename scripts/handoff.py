@@ -669,7 +669,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_export = sub.add_parser("export", help="Pull an Agent A agent into ./AGENTS.md + .agent-handoff.json")
+    p_export = sub.add_parser("export", aliases=["pull", "handoff"], help="Pull an Agent A agent into ./AGENTS.md + .agent-handoff.json")
     p_export.add_argument("slug", help="Agent slug visible in your /v1/models")
     p_export.add_argument("--dir", default=".", help="Target directory (default: current folder)")
     p_export.add_argument("--base-url", default=None, help="Agent A base URL (default: $AGENTA_BASE_URL or https://api.agenta.chat)")
@@ -677,7 +677,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_export.add_argument("--model-mode", choices=["direct", "cloud"], default="direct", help="Which model to select in opencode.json (default: direct)")
     p_export.add_argument("--replace", action="store_true", help="Replace existing AGENTS.md instead of appending the managed block")
 
-    p_push = sub.add_parser("push", help="Push local AGENTS.md changes back to the cloud agent (in-place edit)")
+    p_push = sub.add_parser("push", aliases=["import", "sync", "save"], help="Push/import local AGENTS.md changes back to the cloud agent (in-place edit)")
     p_push.add_argument("--dir", default=".", help="Handoff directory (default: current folder)")
     p_push.add_argument("--slug", default=None, help="Override agent slug (default: from .agent-handoff.json)")
     p_push.add_argument("--base-url", default=None, help="Agent A base URL")
@@ -702,6 +702,14 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    # Normalize CLI aliases (export/pull/handoff, push/import/sync/save).
+    args.command = {
+        "pull": "export",
+        "handoff": "export",
+        "import": "push",
+        "sync": "push",
+        "save": "push",
+    }.get(args.command, args.command)
     try:
         if args.command == "export":
             out = export_agent(

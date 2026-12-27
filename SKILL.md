@@ -47,11 +47,13 @@ python3 scripts/handoff.py status --dir .
 python3 scripts/handoff.py push --dir . [--dry-run] [--no-refresh] [--no-test] [--all-meta] [--model M] [--provider P] [--temp T] [--description D]
 ```
 
+Aliases: `export` = `pull` / `handoff`; `push` = `import` / `sync`.
+
 ### Export (cloud → local)
 
-Use when the user says: “handoff `<agent>`”, “export `<agent>` as AGENTS.md”,
-“use this agent directly with my OpenCode Go subscription”, “give me the AGENTS.md
-for `<agent>`”.
+Use when the user says: “export `<agent>`”, “pull `<agent>`”, “bring `<agent>` here”,
+“import `<agent>` from Agent A”, “handoff `<agent>`”, or “use this agent directly
+with my OpenCode Go subscription”.
 
 1. Confirm the slug exists in the user's `/v1/models` (or let the export command
    return 404 and report it).
@@ -59,10 +61,11 @@ for `<agent>`”.
    ```bash
    python3 scripts/handoff.py export <slug> --dir . --opencode
    ```
-   Add `--replace` only if the user explicitly wants to overwrite an existing
-   `AGENTS.md` with the handoff block alone. Use `--model-mode cloud` to select
-   the Agent A cloud model in `opencode.json`; default is `direct` when the cloud
-   provider maps to a known direct provider (e.g. `opencode` → OpenCode Go).
+   (`export` also accepts `pull` / `handoff`.) Add `--replace` only if the user
+   explicitly wants to overwrite an existing `AGENTS.md` with the handoff block
+   alone. Use `--model-mode cloud` to select the Agent A cloud model in
+   `opencode.json`; default is `direct` when the cloud provider maps to a known
+   direct provider (e.g. `opencode` → OpenCode Go).
 3. Report what was written (`AGENTS.md`, `.agent-handoff.json`, optionally
    `opencode.json`) and both model references:
    - Direct ref, e.g. `opencode-go/deepseek-v4.1-flash`
@@ -79,7 +82,14 @@ python3 scripts/handoff.py status --dir .
 Prints provider/model/temp and whether `AGENTS.md` matches the cloud
 `system_message`. It never prints the prompt or keys.
 
-### Push (local edits → cloud)
+### Import / sync back (local edits → cloud)
+
+Use when the user says: “import my changes”, “push my changes”, “sync it back”,
+“save the prompt to the cloud”, or “update `<agent>` with this AGENTS.md”.
+
+Ambiguity rule: “import `<agent>` from Agent A” with no mention of local edits means
+**export** (cloud → folder). “Import my changes” / “sync back” means **push**
+(folder → cloud). If unclear, ask one short question.
 
 Changes to the managed block in `AGENTS.md` (and optionally metadata) update the
 user's cloud agent **in place** (no fork/delete). The cloud agent remains the
@@ -94,9 +104,9 @@ source of truth for other harnesses.
    ```bash
    python3 scripts/handoff.py push --dir .
    ```
-   By default only `system_message` changes. Use `--all-meta` to also push the
-   manifest's `model`/`provider`/`temp`/`description`, or pass individual flags
-   (`--model`, `--provider`, `--temp`, `--description`).
+   (`push` also accepts `import` / `sync`.) By default only `system_message` changes.
+   Use `--all-meta` to also push the manifest's `model`/`provider`/`temp`/`description`,
+   or pass individual flags (`--model`, `--provider`, `--temp`, `--description`).
 4. The script refreshes the personality cache (`/admin/personality/refresh`) and
    runs a minimal chat test through `/v1/chat/completions`. Report the result.
    If the test warns (e.g. account/rate-limit error), the push still succeeded —
