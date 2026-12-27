@@ -40,12 +40,15 @@ git clone https://github.com/amonter/ai-swarm-handoff.git ~/.config/opencode/ski
 git clone https://github.com/amonter/ai-swarm-handoff.git "$env:USERPROFILE\.config\opencode\skills\ai-swarm-handoff"
 ```
 
-Then give it your Agent A key once (or skip this if OpenCode already has your
-Agent A provider configured — the skill reads it automatically):
+Then give it your Agent A API key once. Get yours at
+**[agenta.chat/teams](https://agenta.chat/teams)** — create/copy your key there:
 
 ```bash
 export AGENTA_API_KEY="<your Agent A user key>"
 ```
+
+Or skip this if OpenCode already has your Agent A provider configured — the skill
+reads it automatically.
 
 If you want the direct OpenCode Go model, make sure `OPENCODE_API_KEY` is available
 to OpenCode too (or use your existing OpenCode Go login).

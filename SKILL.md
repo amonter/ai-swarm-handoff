@@ -148,8 +148,11 @@ the Agent A fallback; `--opencode` will select/configure the cloud model.
 
 ## Environment
 
-- `AGENTA_API_KEY` — user key for Agent A. If unset, the script reads
+- `AGENTA_API_KEY` — user key for Agent A. Get yours at
+  **https://agenta.chat/teams**. If unset, the script reads
   `providers.agent-a.settings.apiKey` from `~/.config/opencode/opencode.json`.
+  If the user doesn't have a key yet, point them to https://agenta.chat/teams
+  (do not ask them to paste it into chat).
 - `AGENTA_BASE_URL` — optional; defaults to `https://api.agenta.chat`.
   `--base-url` overrides it.
 - Direct providers use their own env vars (e.g. `OPENCODE_API_KEY`) in the
@@ -159,7 +162,7 @@ the Agent A fallback; `--opencode` will select/configure the cloud model.
 
 | Symptom | Fix |
 |---|---|
-| `No Agent A API key found` | `export AGENTA_API_KEY=...` (never paste/print it) or configure the agent-a provider in the local OpenCode config |
+| `No Agent A API key found` | Get a key at https://agenta.chat/teams, then `export AGENTA_API_KEY=...` (never paste/print it) or configure the agent-a provider in the local OpenCode config |
 | `Agent '<slug>' not found` | Check `/v1/models` with the same user key; slugs are user/team scoped |
 | `AGENTS.md system message is empty` | Fill the managed block or pass `--allow-empty` |
 | Push test warns / rate limited | Push succeeded; verify later with `status` or `/v1/chat/completions` |
