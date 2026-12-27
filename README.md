@@ -1,5 +1,6 @@
-# AI Swarm Handoff
+# AI Swarm Handoff Skill
 
+**Skill name: AI Swarm Handoff**
 A skill that lets you take an **Agent A** cloud agent anywhere — and bring it back.
 
 ## Why
@@ -26,14 +27,21 @@ your-project/
 
 ## Install — copy, paste, done
 
-Copy the skill into your OpenCode skills folder:
+Copy and paste this into your terminal to install the **AI Swarm Handoff** skill
+for OpenCode:
 
+**macOS / Linux / Git Bash:**
 ```bash
 git clone https://github.com/amonter/ai-swarm-handoff.git ~/.config/opencode/skills/ai-swarm-handoff
 ```
 
-Give it your Agent A key once (or skip this if OpenCode already has your Agent A
-provider configured — the skill reads it automatically):
+**Windows PowerShell:**
+```powershell
+git clone https://github.com/amonter/ai-swarm-handoff.git "$env:USERPROFILE\.config\opencode\skills\ai-swarm-handoff"
+```
+
+Then give it your Agent A key once (or skip this if OpenCode already has your
+Agent A provider configured — the skill reads it automatically):
 
 ```bash
 export AGENTA_API_KEY="<your Agent A user key>"
@@ -42,7 +50,10 @@ export AGENTA_API_KEY="<your Agent A user key>"
 If you want the direct OpenCode Go model, make sure `OPENCODE_API_KEY` is available
 to OpenCode too (or use your existing OpenCode Go login).
 
-That's it. You never need to touch Python or any commands — just ask.
+That's it. The skill is installed and ready. You never need to touch Python or any
+commands — just ask your agent.
+
+The skill definition is in [SKILL.md](SKILL.md).
 
 ## Use it
 

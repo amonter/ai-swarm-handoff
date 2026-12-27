@@ -1,9 +1,9 @@
 ---
 name: ai-swarm-handoff
-description: Hand off an Agent A cloud agent to a portable AGENTS.md file in the current folder, optionally configure it as an OpenCode model/provider, and push local AGENTS.md edits back to the cloud agent. Use when the user asks to handoff/export/pull/push/sync an agent, use an Agent A agent with a direct provider (e.g. OpenCode Go) locally, or keep an AGENTS.md file and the cloud agent config in sync.
+description: AI Swarm Handoff — hand off an Agent A cloud agent to a portable AGENTS.md file in the current folder, optionally configure it as an OpenCode model/provider, and push local AGENTS.md edits back to the cloud agent. Use when the user asks to handoff/export/pull/import/push/sync an agent, use an Agent A agent with a direct provider (e.g. OpenCode Go) locally, or keep an AGENTS.md file and the cloud agent config in sync.
 ---
 
-# AI Swarm Handoff
+# AI Swarm Handoff Skill
 
 Turn a cloud **Agent A** agent into a portable handoff in the current folder, and
 sync local edits back to the cloud. The cloud agent configuration stays the source
