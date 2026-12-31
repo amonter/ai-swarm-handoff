@@ -1,0 +1,8 @@
+{
+  "name": "send-message-plugin",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@opencode/plugin": "latest"
+  }
+}

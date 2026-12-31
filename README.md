@@ -110,6 +110,8 @@ See the full human walkthrough in
 - Works with any harness that reads `AGENTS.md`; OpenCode can also load the model
   from the generated project `opencode.json`.
 - The agent-facing instructions and technical details live in [SKILL.md](SKILL.md).
+- Also included: [agent-messaging](agent-messaging/) — small OpenCode plugins for
+  cross-machine agent messaging (`register_agent`, `spawn_agent`, `send_message`).
 
 ## License
 
