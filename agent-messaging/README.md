@@ -66,6 +66,50 @@ Add a node registry on each machine at `~/.config/opencode/agent-nodes.json` (ch
 
 `register_agent` and `spawn_agent` accept an optional `node`; reading/writing remote rosters and creating remote sessions happen through that node's OpenCode HTTP API.
 
+## Persistent Pi agents (remote Pi runtime)
+
+A machine can run persistent Pi coding agents behind the tiny HTTP bridge in `pi-bridge/bridge.mjs` (Node built-ins only, no extra dependencies). The bridge keeps `pi --mode rpc` processes alive, stores agent name → Pi session metadata in `~/.config/pi-bridge/agents.json`, and keeps Pi RPC local to the bridge. All endpoints require `Authorization: Bearer <token>`.
+
+Add a node with `"runtime": "pi"` in `~/.config/opencode/agent-nodes.json`:
+
+```json
+{
+  "micro-free": {
+    "runtime": "pi",
+    "url": "http://34.46.201.241:8080",
+    "tokenFile": "~/.config/opencode/nodes/micro-free.token"
+  }
+}
+```
+
+`token`, `tokenFile`, or `tokenEnv` are supported. Nodes without `runtime` behave exactly as before (OpenCode runtime). The bridge endpoints are `GET /health`, `GET /agents`, `POST /agents` (`{name, model, prompt?, title?}`), and `POST /agents/:name/message` (`{message, wait_reply?}`).
+
+From OpenCode:
+
+- `spawn_agent(node: "micro-free", name: "pia", model: "agenta/hello-world", prompt: "...")` creates a persistent Pi agent and its Pi session.
+- `send_message(to: "micro-free/pia", message: "...", wait_reply: true)` messages it; a unique bare name also resolves across nodes.
+- `register_agent` is only for OpenCode sessions; on a Pi node use `spawn_agent`.
+
+### Deploy the Pi bridge
+
+On the Pi machine (Pi + Node already installed):
+
+```bash
+mkdir -p ~/.config/pi-bridge ~/.config/agenta ~/ai-swarm-handoff/agent-messaging/pi-bridge
+cp agent-messaging/pi-bridge/bridge.mjs ~/ai-swarm-handoff/agent-messaging/pi-bridge/bridge.mjs
+umask 077
+openssl rand -hex 32 > ~/.config/pi-bridge/token
+printf 'AGENTA_API_KEY=%s\n' "$AGENTA_API_KEY" > ~/.config/agenta/systemd.env
+chmod 600 ~/.config/pi-bridge/token ~/.config/agenta/systemd.env
+sudo cp agent-messaging/pi-bridge/pi-bridge.service /etc/systemd/system/pi-bridge.service
+# edit User/paths in the unit if your home directory differs
+sudo systemctl daemon-reload
+sudo systemctl enable --now pi-bridge.service
+curl -H "Authorization: Bearer $(cat ~/.config/pi-bridge/token)" http://127.0.0.1:8080/health
+```
+
+Copy `~/.config/pi-bridge/token` to the OpenCode machine as `~/.config/opencode/nodes/<node>.token` (chmod 600), then restart/reload OpenCode so the plugins pick up `node/agent` support.
+
 ## Security
 
 - Credentials stay in local 0600 files / env vars, never in this repo or plugin code.

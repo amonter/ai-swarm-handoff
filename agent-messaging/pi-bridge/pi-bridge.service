@@ -1,0 +1,24 @@
+[Unit]
+Description=AI Swarm Handoff Pi RPC bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=amonter5
+WorkingDirectory=/home/amonter5
+Environment=PI_BRIDGE_HOST=0.0.0.0
+Environment=PI_BRIDGE_PORT=8080
+Environment=PI_BRIDGE_TOKEN_FILE=/home/amonter5/.config/pi-bridge/token
+Environment=PI_BRIDGE_STATE_FILE=/home/amonter5/.config/pi-bridge/agents.json
+Environment=PI_BRIDGE_AGENTS_DIR=/home/amonter5/pi-agents
+Environment=PI_BIN=/home/amonter5/.pi/agent/bin/pi
+EnvironmentFile=/home/amonter5/.config/agenta/systemd.env
+ExecStart=/home/amonter5/.local/share/pi-node/current/bin/node /home/amonter5/ai-swarm-handoff/agent-messaging/pi-bridge/bridge.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

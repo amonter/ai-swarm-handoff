@@ -12,16 +12,37 @@ const PORT = Number(process.env.OPENCODE_SERVICE_PORT ?? 49374)
 
 type RosterEntry = string | { session_id?: string; node?: string }
 type NodeConfig = {
+  runtime?: "opencode" | "pi"
   url?: string
   username?: string
   password?: string
   passwordFile?: string
   passwordEnv?: string
+  token?: string
+  tokenFile?: string
+  tokenEnv?: string
 }
-type Node = { name: string; url: string; username: string; password: string }
+type Node = {
+  name: string
+  runtime: "opencode" | "pi"
+  url: string
+  username: string
+  password: string
+  token?: string
+}
 
 function expandHome(path: string): string {
   return path.startsWith("~/") ? join(homedir(), path.slice(2)) : path
+}
+
+function resolveSecret(direct?: string, file?: string, envName?: string): string {
+  let value = direct || ""
+  if (!value && file) {
+    const path = expandHome(file)
+    if (existsSync(path)) value = readFileSync(path, "utf8").trim()
+  }
+  if (!value && envName && process.env[envName]) value = process.env[envName]!
+  return value
 }
 
 function loadNodes(): Record<string, NodeConfig> {
@@ -44,26 +65,35 @@ function getNode(name?: string): Node {
   const nodeName = (name || "local").trim()
   if (nodeName === "local") {
     const { password } = JSON.parse(readFileSync(SERVICE, "utf8"))
-    return { name: "local", url: `http://127.0.0.1:${PORT}`, username: "opencode", password }
+    return { name: "local", runtime: "opencode", url: `http://127.0.0.1:${PORT}`, username: "opencode", password }
   }
   const nodes = loadNodes()
   const cfg = nodes[nodeName]
   if (!cfg?.url) {
     throw new Error(`Unknown node "${nodeName}". Known nodes: ${Object.keys(nodes).join(", ") || "(none)"}.`)
   }
-  let password = cfg.password || ""
-  if (!password && cfg.passwordFile) {
-    const file = expandHome(cfg.passwordFile)
-    if (existsSync(file)) password = readFileSync(file, "utf8").trim()
+  const runtime = cfg.runtime === "pi" ? "pi" : "opencode"
+  if (runtime === "pi") {
+    const token = resolveSecret(cfg.token, cfg.tokenFile, cfg.tokenEnv) || resolveSecret(cfg.password, cfg.passwordFile, cfg.passwordEnv)
+    if (!token) {
+      throw new Error(`Pi node "${nodeName}" has no token, tokenFile, or tokenEnv configured.`)
+    }
+    return {
+      name: nodeName,
+      runtime,
+      url: cfg.url.replace(/\/+$/, ""),
+      username: cfg.username || "pi",
+      password: "",
+      token,
+    }
   }
-  if (!password && cfg.passwordEnv && process.env[cfg.passwordEnv]) {
-    password = process.env[cfg.passwordEnv]!
-  }
+  const password = resolveSecret(cfg.password, cfg.passwordFile, cfg.passwordEnv)
   if (!password) {
     throw new Error(`Node "${nodeName}" has no password, passwordFile, or passwordEnv configured.`)
   }
   return {
     name: nodeName,
+    runtime,
     url: cfg.url.replace(/\/+$/, ""),
     username: cfg.username || "opencode",
     password,
@@ -71,6 +101,7 @@ function getNode(name?: string): Node {
 }
 
 function auth(node: Node): string {
+  if (node.runtime === "pi") return "Bearer " + node.token
   return "Basic " + Buffer.from(`${node.username}:${node.password}`).toString("base64")
 }
 
@@ -143,15 +174,20 @@ export default Plugin.define({
         options: { codemode: false },
         execute: async (input, context) => {
           const i = input as { name: string; session_id?: string; node?: string }
-          const sid = i.session_id ?? context.sessionID
-          if (!sid?.startsWith("ses_")) {
-            return { content: "Provide a valid session_id (ses_...)." }
-          }
           let node: Node
           try {
             node = getNode(i.node)
           } catch (err) {
             return { content: `Error: ${err instanceof Error ? err.message : String(err)}` }
+          }
+          if (node.runtime === "pi") {
+            return {
+              content: `Node "${node.name}" uses the Pi bridge runtime; its agents are registered by the bridge. Use spawn_agent with node="${node.name}" to create one.`,
+            }
+          }
+          const sid = i.session_id ?? context.sessionID
+          if (!sid?.startsWith("ses_")) {
+            return { content: "Provide a valid session_id (ses_...)." }
           }
           try {
             const roster = await readNodeRoster(node)
@@ -169,7 +205,7 @@ export default Plugin.define({
       editor.add({
         name: "spawn_agent",
         description:
-          "Create a new OpenCode agent session on local or a remote node with a specific agent, model and optional initial prompt, then register it in the roster under a name. Use send_message afterwards to talk to it.",
+          "Create a new agent session on local or a remote node (OpenCode runtime, or a persistent Pi agent on a Pi bridge node) with a specific model and optional initial prompt, then register it under a name. Use send_message afterwards to talk to it.",
         input: {
           type: "object",
           properties: {
@@ -218,6 +254,44 @@ export default Plugin.define({
           const slash = i.model.indexOf("/")
           if (slash <= 0 || slash === i.model.length - 1) {
             return { content: "Error: model must be in the form providerID/modelID (e.g. opencode-go/deepseek-v4.1-flash-fast)." }
+          }
+          if (node.runtime === "pi") {
+            try {
+              const res = await api(
+                node,
+                "/agents",
+                {
+                  method: "POST",
+                  body: JSON.stringify({
+                    name: i.name,
+                    model: i.model,
+                    prompt: i.prompt,
+                    title: i.title || i.name,
+                  }),
+                },
+                30000
+              )
+              let payload: any = null
+              try {
+                payload = await res.json()
+              } catch {}
+              if (!res.ok) {
+                return {
+                  content: `Failed to create Pi agent on ${node.name}: ${res.status} ${String(payload?.error || "").slice(0, 240)}`.trim(),
+                }
+              }
+              const sid = payload?.agent?.sessionId || "?"
+              const promptNote = i.prompt
+                ? payload?.prompt?.accepted
+                  ? " Initial prompt queued."
+                  : ` (initial prompt failed${payload?.prompt?.error ? `: ${String(payload.prompt.error).slice(0, 160)}` : ""})`
+                : ""
+              return {
+                content: `Spawned "${i.name}" on ${node.name} (pi) → Pi session ${sid} (model=${i.model}). Registered in bridge on ${node.name}.${promptNote}`,
+              }
+            } catch (err) {
+              return { content: `Error: ${err instanceof Error ? err.message : String(err)}` }
+            }
           }
           const providerID = i.model.slice(0, slash)
           let id = i.model.slice(slash + 1)
